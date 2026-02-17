@@ -1,0 +1,51 @@
+public void chkRegRpt(Map<String, String> data) {
+		try {
+			waitForPageLoad();
+			switchToFrameByName("iamain");
+			explicitWait(1);
+			switchToFrameByName("iachild_frame__1");
+			explicitWait(1);
+			sendKeys(startDateTxt, getDateTodaySE(), "StartDate");
+			sendKeys(endDateTxt, getDateTodaySE(), "EndDate");
+			moveToElement(vendorFromDrpdwn);
+			selectVendor(data);
+			click(getCheckRegViewBtn(), "Check Register view button is clicked");
+			pageloadiconse();
+			switchToDefault();
+			switchToFrameByName("iamain");
+			explicitWait(1);
+			switchToFrameByName("iachild_frame__2");
+			explicitWait(1);
+			
+			// Validate Vendor Name
+			String actualVendor = vendorLbl.getText().trim();
+//			String vendorToValidate = "";
+//			if (actualVendor.contains("--")) {
+//				String[] split = actualVendor.split("--");
+//				vendorToValidate = split[0].trim();
+//			} else {
+//				vendorToValidate = actualVendor.trim();
+//			}
+			System.out.println("Actual Vendor: " + actualVendor);
+			String expectedVendor = data.get("VendorName");
+			assertEquals(actualVendor, expectedVendor);
+			AtuReports.passResults1("Vendor Validation", expectedVendor, "Expected vendor found", 
+					"Vendor matched: " + actualVendor);
+			
+			// Validate Amount
+			String actualAmount = firstAmountValue.getText().trim();
+			String actAmount = actualAmount.split("\\.")[0]; // Gets integer part only
+			System.out.println("Actual Amount (Integer part): " + actAmount);
+			String expectedAmount = data.get("TransAmt");
+			assertEquals(actAmount, expectedAmount);
+			AtuReports.passResults1("Amount Validation", expectedAmount, "Expected amount found", 
+					"Amount matched: " + actAmount + " (from " + actualAmount + ")");
+					
+		} catch (Exception e) {
+			System.out.println("Error in chkRegRpt: " + e.getMessage());
+			e.printStackTrace();
+			AtuReports.failResults("Check Register Report Validation", "--", "Report validation failed", catchException(e));
+			throw e;
+
+
+
